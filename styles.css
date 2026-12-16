@@ -1,0 +1,264 @@
+/* ============ Dashboard Pocket — Liquid Glass para o celular carregando ============ */
+:root{
+  --txt:#eef1f4; --txt2:rgba(238,241,244,.70); --txt3:rgba(238,241,244,.48);
+  --base1:#151b26; --base2:#1d1f2b; --base3:#0d1016;
+  --b1:#3c5068; --b2:#4f4c5e; --b3:#3f5a55; --b4:#6a624f; --bop:.55;
+  --acento:#c96a6a; --dourado:#d9bf8c; --rosa:#d6a3a8; --realce:#9ec3d8; --ok:#9fd3b4;
+  --filtro:0;
+  --raio:28px; --gap:10px;
+  --dx:0px; --dy:0px;              /* deslocamento anti-marcação da tela */
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  font:15px/1.4 "Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  color:var(--txt);background:#0b0d1a;-webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;overscroll-behavior:none;
+}
+button{font:inherit;color:inherit}
+a{color:inherit}
+
+/* ---------- papel de parede vivo (o mesmo do dashboard maior) ---------- */
+.fundo{position:fixed;inset:0;z-index:-1;overflow:hidden;transition:background 2s;background:
+  radial-gradient(120% 90% at 10% 0%,var(--base2) 0%,transparent 60%),
+  linear-gradient(160deg,var(--base1),var(--base3) 70%)}
+.fundo i{position:absolute;border-radius:50%;filter:blur(44px);opacity:var(--bop);will-change:transform;transition:background 2s,opacity 2s}
+.fundo i:nth-child(1){width:52vmax;height:52vmax;left:-10vmax;top:-14vmax;background:var(--b1);animation:flutua1 26s ease-in-out infinite alternate}
+.fundo i:nth-child(2){width:42vmax;height:42vmax;right:-8vmax;top:6vmax;background:var(--b2);animation:flutua2 31s ease-in-out infinite alternate}
+.fundo i:nth-child(3){width:38vmax;height:38vmax;left:24vmax;bottom:-18vmax;background:var(--b3);animation:flutua3 35s ease-in-out infinite alternate}
+.fundo i:nth-child(4){width:26vmax;height:26vmax;right:16vmax;bottom:2vmax;background:var(--b4);animation:flutua1 40s ease-in-out infinite alternate-reverse}
+@keyframes flutua1{to{transform:translate(12vmax,9vmax) scale(1.15)}}
+@keyframes flutua2{to{transform:translate(-14vmax,10vmax) scale(.9)}}
+@keyframes flutua3{to{transform:translate(10vmax,-12vmax) scale(1.1)}}
+.fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/3px 3px}
+/* filtro âmbar contra a luz azul, como no dashboard maior */
+body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;background:#ff9a3c;mix-blend-mode:multiply;opacity:calc(var(--filtro) * .45);transition:opacity 2s}
+/* véu escuro do modo noite */
+.veu{position:fixed;inset:0;z-index:99;pointer-events:none;background:#000;opacity:0;transition:opacity 1.5s}
+
+/* fora da tomada: fundo parado, para poupar bateria */
+html.economia .fundo i,html.oculto .fundo i{animation-play-state:paused}
+
+/* ---------- grade: dois cards ---------- */
+.pocket{
+  position:fixed;inset:0;display:grid;gap:var(--gap);
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  transform:translate(var(--dx),var(--dy));transition:transform 4s ease;
+}
+@media (orientation:portrait){
+  .pocket{grid-template-columns:1fr;grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
+}
+
+/* ---------- vidro líquido ---------- */
+.vidro{
+  position:relative;isolation:isolate;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);
+  border-radius:var(--raio);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.10),
+    0 20px 50px -18px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.18);
+}
+.vidro::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(140deg,rgba(255,255,255,.75),rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.25) 85%,rgba(255,255,255,.6));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.vidro::after{content:"";position:absolute;left:6%;right:6%;top:0;height:42%;border-radius:var(--raio) var(--raio) 50% 50%/var(--raio) var(--raio) 18% 18%;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0))}
+.botao{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;padding:8px 13px;font-weight:600;font-size:13px;
+  background:rgba(255,255,255,.14);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .2s,transform .15s;text-decoration:none;white-space:nowrap}
+.botao:active{transform:scale(.95)}
+.botao.prim{background:color-mix(in srgb,var(--realce) 30%,transparent)}
+.botao.mini{padding:6px 11px;font-size:12px}
+
+.card{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;padding:14px 16px 12px;transition:opacity 1.5s,filter 1.5s}
+.card>*{position:relative;z-index:3}
+.muted{color:var(--txt2)}
+.fraco{color:var(--txt3)}
+.carregando{color:var(--txt2);display:grid;place-items:center;height:100%;text-align:center;font-size:14px}
+.erro{color:#ffb3b3}
+.rot{font:700 11px/1 "Inter",system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--txt2)}
+
+/* =========================================================
+   Card do relógio
+   ========================================================= */
+#c-rel{padding:12px 16px 12px}
+.chips{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;
+  background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:var(--txt2);font-variant-numeric:tabular-nums}
+.chip.carga{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.chip.baixa{color:#ffb3a3}
+.chip .pilha{position:relative;width:20px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 1.5px currentColor}
+.chip .pilha::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:4px;border-radius:0 1px 1px 0;background:currentColor}
+.chip .pilha i{position:absolute;left:2.5px;top:2.5px;bottom:2.5px;border-radius:1px;background:currentColor}
+.chip.carga .pilha i{animation:enche 2.4s ease-in-out infinite}
+@keyframes enche{0%,100%{opacity:.55}50%{opacity:1}}
+#chip-tempo{margin-left:auto}
+
+.rel-palco{flex:1 1 auto;max-height:70%;min-height:0;margin-top:auto;display:grid;place-items:end center;container-type:size;cursor:pointer}
+.rel-palco+.rel-data{margin-top:2px}
+#c-rel .ctl{margin-top:auto;padding-top:8px}
+html.ocioso #c-rel .ctl{padding-top:0}
+
+/* --- digital, com algarismos que rolam --- */
+.dig{display:flex;align-items:center;justify-content:center;font:200 min(33cqw,74cqh)/1 "Inter",system-ui;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.dig .slot{position:relative;display:inline-block;width:.62em;height:1em;overflow:hidden;text-align:center}
+.dig .slot b{position:absolute;inset:0;font-weight:inherit;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s}
+.dig .slot b.entra{transform:translateY(60%);opacity:0}
+.dig .slot b.sai{transform:translateY(-60%);opacity:0}
+.dig .dois{display:inline-block;width:.28em;text-align:center;transform:translateY(-.06em);color:var(--realce);animation:pisca 2s steps(1) infinite}
+@keyframes pisca{50%{opacity:.25}}
+.dig-seg{width:min(80cqw,100%);height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:min(3cqh,14px)}
+.dig-seg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--realce),var(--acento));border-radius:inherit}
+.dig-wrap{display:flex;flex-direction:column;align-items:center}
+.dig-seg-txt{font-size:12px;color:var(--txt3);margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+
+/* --- empilhado (horas em cima, minutos embaixo) --- */
+.pilhado{display:flex;flex-direction:column;align-items:center;font:700 min(46cqh,44cqw)/.84 "Inter",system-ui;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.pilhado .hh{color:var(--txt)}
+.pilhado .mm{-webkit-text-stroke:1.5px var(--txt);color:transparent}
+
+/* --- analógico --- */
+.ana{width:min(92cqh,92cqw);height:min(92cqh,92cqw)}
+
+.rel-data{text-align:center;font-weight:500;font-size:clamp(14px,4.2vh,19px);letter-spacing:-.01em;color:var(--txt);flex:none}
+.rel-data b{color:var(--acento);font-weight:600}
+.rel-prox{text-align:center;font-size:13px;color:var(--txt2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.rel-prox b{color:var(--txt);font-weight:600}
+.rel-prox .ponto{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cor,var(--realce));margin-right:6px;vertical-align:1px}
+
+.ctl{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px;flex:none;transition:opacity .6s,max-height .6s,margin .6s;max-height:60px}
+html.ocioso .ctl{opacity:0;pointer-events:none;max-height:0;margin-top:0}
+
+/* =========================================================
+   Card da direita
+   ========================================================= */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex:none}
+.abas{display:flex;width:100%;gap:2px;padding:3px;background:rgba(0,0,0,.18);border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);max-width:100%;overflow:hidden}
+.abas button{border:0;background:transparent;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--txt2);cursor:pointer;position:relative;overflow:hidden;white-space:nowrap;flex:1 1 auto}
+.abas button.on{color:var(--txt);background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.abas button .prog{position:absolute;left:9px;right:9px;bottom:2px;height:2px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.abas button .prog i{display:block;height:100%;width:0;background:var(--txt)}
+.palco{position:relative;flex:1;min-height:0;touch-action:pan-y}
+.slide{position:absolute;inset:0;opacity:0;transform:translateX(14px) scale(.99);transition:opacity .55s ease,transform .55s ease;pointer-events:none;display:flex;flex-direction:column;min-height:0}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide.volta{transform:translateX(-14px) scale(.99)}
+
+/* ---------- agenda ---------- */
+.agenda{display:flex;flex-direction:column;height:100%;min-height:0}
+.ag-dia{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ag-dia b{font-size:17px;letter-spacing:-.01em}
+.ag-dia span{font-size:12px}
+.ag-diainteiro{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.ag-diainteiro span{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12)}
+.ag-lista{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:none;mask-image:linear-gradient(#000 88%,transparent)}
+.ag-lista::-webkit-scrollbar{display:none}
+.ev{display:grid;grid-template-columns:48px 4px 1fr;gap:10px;padding:7px 9px;border-radius:14px;align-items:center}
+.ev+.ev{margin-top:2px}
+.ev .h{font-variant-numeric:tabular-nums;font-weight:600;font-size:13.5px;text-align:right;line-height:1.2}
+.ev .h small{display:block;font-weight:400;color:var(--txt3);font-size:11px}
+.ev .barra{align-self:stretch;border-radius:3px;background:var(--cor,var(--realce))}
+.ev .t{font-weight:600;font-size:14.5px;line-height:1.25}
+.ev .l{font-size:12px;color:var(--txt2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.passado{opacity:.42}
+.ev.agora{background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.ev .selo{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:2px;background:var(--ok);color:#13261b}
+.ev .selo.prox{background:color-mix(in srgb,var(--realce) 25%,transparent);color:var(--txt)}
+.ag-sub{margin:10px 0 4px}
+.ag-vazio{display:grid;place-items:center;text-align:center;padding:14px 0;color:var(--txt2);font-size:14px}
+.ag-vazio .big{font-size:34px}
+.ag-rodape{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--txt3);margin-top:6px;flex:none}
+.ag-rodape button{border:0;background:none;color:var(--txt3);cursor:pointer;font-size:11px;text-decoration:underline;padding:0}
+.senha{display:flex;flex-direction:column;gap:8px;justify-content:center;height:100%;max-width:340px;margin:auto;text-align:center;user-select:text}
+.senha input{font:inherit;color:var(--txt);background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;outline:none;text-align:center}
+.config{font-size:13px;color:var(--txt2);display:grid;place-items:center;height:100%;text-align:center;padding:0 10px}
+.config b{color:var(--txt)}
+
+/* ---------- calendário ---------- */
+.cal{display:grid;grid-template-columns:minmax(92px,.6fr) minmax(0,1.6fr);gap:14px;height:100%;min-height:0}
+.cal-hoje{display:flex;flex-direction:column;justify-content:center;gap:2px;padding-right:10px;border-right:1px solid rgba(255,255,255,.12);min-width:0}
+.cal-hoje .dsem{font-weight:600;color:var(--acento);font-size:14px}
+.cal-hoje .dnum{font:200 clamp(52px,17vh,92px)/.95 "Inter",system-ui;letter-spacing:-.05em}
+.cal-hoje .dmes{font-size:13.5px;color:var(--txt2)}
+.cal-hoje .festa{margin-top:8px;font-size:12px;color:var(--dourado);line-height:1.3}
+.cal-mes{display:flex;flex-direction:column;min-height:0;min-width:0}
+.cal-mes .titulo{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:4px}
+.cal-mes .titulo button{border:0;background:rgba(255,255,255,.1);border-radius:50%;width:26px;height:26px;cursor:pointer}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:1fr;gap:1px;flex:1;min-height:0;text-align:center;font-variant-numeric:tabular-nums}
+.cal-g .sem{font-size:10.5px;font-weight:700;color:var(--txt3);display:grid;place-items:center}
+.cal-g .d{position:relative;font-size:13px;border-radius:9px;margin:0 2px;display:flex;align-items:center;justify-content:center;min-height:0}
+.cal-g .d.fora{color:rgba(255,255,255,.22)}
+.cal-g .d.fds{color:var(--txt2)}
+.cal-g .d.fer{color:var(--dourado)}
+.cal-g .d.hoje{background:var(--acento);color:var(--txt);font-weight:700;box-shadow:0 6px 18px -6px var(--acento),inset 0 1px 0 rgba(255,255,255,.5)}
+.cal-g .d.ev::after{content:"";position:absolute;left:50%;bottom:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--realce)}
+.cal-g .d.hoje.ev::after{background:var(--txt)}
+
+/* ---------- tempo ---------- */
+.tempo{display:flex;flex-direction:column;justify-content:space-between;height:100%;gap:8px;min-height:0}
+.tempo-top{display:flex;align-items:center;gap:12px}
+.tempo-ico{font-size:clamp(40px,13vh,62px);line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.3))}
+.tempo-temp{font:200 clamp(44px,15vh,72px)/.9 "Inter",system-ui;letter-spacing:-.05em}
+.tempo-desc{font-weight:600;font-size:15px}
+.tempo-loc{font-size:12px;color:var(--txt2)}
+.tempo-dados{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tempo-dados div{background:rgba(255,255,255,.08);border-radius:12px;padding:5px 8px;font-size:11px;color:var(--txt2);white-space:nowrap;overflow:hidden}
+.tempo-dados b{display:block;color:var(--txt);font-size:14px;font-weight:600}
+.horas{display:flex;gap:5px}
+.horas div{flex:1;text-align:center;font-size:11.5px;color:var(--txt2);padding:4px 0;border-radius:11px;background:rgba(255,255,255,.05)}
+.horas div b{display:block;color:var(--txt);font-size:13.5px}
+.horas div span{display:block;font-size:16px;line-height:1.3}
+.horas small{display:block;color:var(--realce);font-size:10px}
+
+/* ---------- inspiração (a mesma do dashboard maior) ---------- */
+.insp{height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 4px;min-height:0;overflow:hidden}
+.insp>*{flex:none}
+.insp .tipo{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dourado)}
+.insp blockquote{margin:0;padding-left:14px;border-left:3px solid color-mix(in srgb,var(--realce) 60%,transparent);font:500 clamp(16px,5.6vh,24px)/1.35 "Inter",system-ui;letter-spacing:-.01em}
+.insp blockquote.ideia{font-size:clamp(15px,4.8vh,20px)}
+.insp .autor{font-size:12.5px;color:var(--txt2)}
+.insp .autor::before{content:"— "}
+.insp h3{margin:0;font:700 clamp(16px,5vh,21px)/1.25 "Inter",system-ui;letter-spacing:-.01em}
+.insp p{margin:0;font-size:14px;line-height:1.45;color:var(--txt2);display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.insp .fonte{font-size:11.5px;color:var(--txt3)}
+.insp .pausa{display:block;padding:7px 11px;border-radius:12px;font-size:12.5px;line-height:1.35;color:var(--txt2);text-decoration:none;
+  background:color-mix(in srgb,var(--realce) 10%,transparent);border:1px solid color-mix(in srgb,var(--realce) 22%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.insp .pausa b{color:var(--txt);font-weight:600}
+.insp .pausa.nova b{color:var(--dourado)}
+.kbd{display:flex;gap:5px;flex-wrap:wrap}
+.kbd span{min-width:34px;padding:6px 10px;text-align:center;border-radius:9px;font:600 14px/1 "Inter",system-ui;background:rgba(255,255,255,.12);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* ---------- telas baixas (celular deitado) ---------- */
+@media (orientation:landscape) and (max-height:430px){
+  :root{--raio:24px}
+  .card{padding:11px 13px 10px}
+  .cab{margin-bottom:7px}
+  .abas button{padding:5px 9px;font-size:11.5px}
+  .tempo-dados div{padding:4px 7px}
+  .horas div{padding:3px 0}
+  .horas div span{font-size:14px}
+}
+@media (max-width:380px){ .abas button{padding:5px 7px;font-size:11px} }
+
+/* =========================================================
+   Modo noite (21h30 às 5h30): só o relógio, bem fraco e quente.
+   Um toque acende por 30 segundos.
+   ========================================================= */
+html.noite .fundo i{opacity:.12;animation-play-state:paused}
+html.noite .veu{opacity:.5}
+html.noite #c-dir{opacity:.18;filter:saturate(.4)}
+html.noite #c-rel{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.noite #c-rel::before,html.noite #c-rel::after{opacity:0}
+html.noite .rel-palco,html.noite .rel-data{color:#e0856a}
+html.noite .dig .dois{color:#a8553f;animation:none}
+html.noite .pilhado .mm{-webkit-text-stroke-color:#e0856a}
+html.noite .dig-seg,html.noite .dig-seg-txt,html.noite .chips,html.noite .rel-prox{opacity:.35}
+html.noite .ana{--ana-txt:#e0856a}
+html.noite .ctl{opacity:.45}
+
+/* folha de instalação (iPhone) */
+.folha{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,0,0,.45)}
+.folha[hidden]{display:none}
+.folha .caixa{padding:22px 24px;max-width:320px;display:flex;flex-direction:column;gap:10px}
+.folha ol{margin:0;padding-left:20px;line-height:1.6;color:var(--txt2)}

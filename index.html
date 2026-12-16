@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dashboard Pocket</title>
+<meta name="description" content="Relógio, agenda, calendário, tempo e inspiração para o celular carregando">
+<meta name="theme-color" content="#0b0d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pocket">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=__V__">
+</head>
+<body>
+<div class="fundo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="veu" aria-hidden="true"></div>
+
+<main class="pocket" id="pocket">
+  <!-- Esquerda: relógio -->
+  <section class="card vidro" id="c-rel" aria-label="Relógio">
+    <div class="chips">
+      <span class="chip" id="bateria" hidden></span>
+      <span class="chip" id="chip-tempo" hidden></span>
+    </div>
+    <div class="rel-palco" id="rel-palco" title="Toque duas vezes para trocar o estilo do relógio"></div>
+    <div class="rel-data" id="rel-data">&nbsp;</div>
+    <div class="rel-prox" id="rel-prox" hidden></div>
+    <div class="ctl" id="ctl">
+      <button class="botao mini" id="b-estilo" title="Trocar o estilo do relógio">◷ Estilo</button>
+      <button class="botao mini" id="b-tela" hidden></button>
+      <button class="botao mini" id="b-cheia" hidden title="Tela cheia">⛶</button>
+      <button class="botao mini prim" id="b-instalar" hidden>⬇ Instalar</button>
+    </div>
+  </section>
+
+  <!-- Direita: agenda, calendário, tempo e inspiração -->
+  <section class="card vidro" id="c-dir" aria-label="Agenda, calendário, tempo e inspiração">
+    <div class="cab">
+      <div class="abas" role="tablist">
+        <button data-i="0" class="on">Agenda<span class="prog"><i></i></span></button>
+        <button data-i="1">Calendário<span class="prog"><i></i></span></button>
+        <button data-i="2">Tempo<span class="prog"><i></i></span></button>
+        <button data-i="3">Inspiração<span class="prog"><i></i></span></button>
+      </div>
+    </div>
+    <div class="palco">
+      <div class="slide on" data-dur="25000" id="s-ag"><div class="carregando">Carregando a agenda…</div></div>
+      <div class="slide" data-dur="20000" id="s-cal"><div class="carregando">…</div></div>
+      <div class="slide" data-dur="20000" id="s-tempo"><div class="carregando">Buscando a previsão…</div></div>
+      <div class="slide" data-dur="30000" id="s-insp"><div class="carregando">…</div></div>
+    </div>
+  </section>
+</main>
+
+<div class="folha" id="folha" hidden>
+  <div class="caixa vidro">
+    <b>Instalar o Pocket</b>
+    <ol>
+      <li>Toque em <b>Compartilhar</b> no Safari.</li>
+      <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+      <li>Toque em <b>Adicionar</b>.</li>
+    </ol>
+    <button class="botao prim" id="folha-ok">Entendi</button>
+  </div>
+</div>
+
+<script src="app.js?v=__V__"></script>
+</body>
+</html>
