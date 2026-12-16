@@ -255,7 +255,7 @@ function modoNoite() {
   const noite = (min >= NOITE_INI || min < NOITE_FIM) && Date.now() > despertoAte;
   const raiz = document.documentElement, antes = raiz.classList.contains('noite');
   raiz.classList.toggle('noite', noite);
-  if (antes !== noite) giro?.agendar();
+  if (antes !== noite) { giro?.agendar(); if (giro?.i === 0) mostrarSessao(ss.i, noite); }
 }
 function despertar() {
   const raiz = document.documentElement;
@@ -359,64 +359,35 @@ async function carregarAgenda() {
   try {
     agendaCifrada = await pegarJSON(DASH + 'data/agenda.json');
     ls.set('pocket-agenda-cache', agendaCifrada);
-  } catch (e) {
+  } catch {
     agendaCifrada = ls.get('pocket-agenda-cache');
-    if (!agendaCifrada) {
-      $('#s-ag').innerHTML = e.status === 404
-        ? '<div class="config"><div><b>A agenda vem do Meu Dashboard.</b><br>Ela ainda não foi ligada ao Google Agenda lá (veja o README do dashboard-pessoal).</div></div>'
-        : `<div class="carregando erro">Agenda indisponível agora.<br><small>${esc(e.message)}</small></div>`;
-      return;
-    }
+    if (!agendaCifrada) { agenda = null; mostrarCadeado(false); return; }
   }
   const chave = await chaveGuardada(agendaCifrada).catch(() => null);
-  if (!chave) return pedirSenha();
-  try { agenda = await decifrar(agendaCifrada, chave); renderAgenda(); }
-  catch { ls.del('dash-agenda-chave'); pedirSenha('A senha mudou. Digite a nova.'); }
+  if (!chave) { agenda = null; mostrarCadeado(true); mostrarProximo(); return; }
+  try { agenda = await decifrar(agendaCifrada, chave); mostrarCadeado(false); renderAgenda(); }
+  catch { ls.del('dash-agenda-chave'); agenda = null; mostrarCadeado(true); mostrarProximo(); }
 }
+// A agenda não tem mais card próprio: só alimenta a linha do próximo compromisso e os pontinhos do calendário.
+// Sem a senha neste aparelho, aparece o botão 🔒 Agenda, que abre a folha da senha.
+function mostrarCadeado(v) { $('#b-agenda').hidden = !v; }
 function pedirSenha(msg) {
-  agenda = null; mostrarProximo();
-  $('#s-ag').innerHTML = `<form class="senha" id="f-senha">
-    <div style="font-size:30px">🔒</div>
-    <b>Agenda protegida</b>
-    <span class="muted" style="font-size:12.5px">${esc(msg || 'A mesma senha do Meu Dashboard. Ela fica guardada só neste aparelho.')}</span>
-    <input type="password" id="i-senha" autocomplete="current-password" placeholder="Senha" required>
-    <button class="botao prim" style="justify-content:center">Abrir agenda</button></form>`;
-  const i = $('#i-senha');
-  i.addEventListener('focus', () => giro?.segurar(true));
-  i.addEventListener('blur', () => giro?.segurar(false));
-  $('#f-senha').onsubmit = async ev => {
-    ev.preventDefault();
-    const btn = ev.target.querySelector('button'); btn.textContent = 'Abrindo…';
-    try {
-      const chave = await derivarChave(i.value, agendaCifrada);
-      agenda = await decifrar(agendaCifrada, chave);
-      ls.set('dash-agenda-chave', { sal: agendaCifrada.sal, k: b64.para(await crypto.subtle.exportKey('raw', chave)) });
-      giro?.segurar(false); renderAgenda();
-    } catch { pedirSenha('Senha incorreta. Tente de novo.'); }
-  };
+  const f = $('#folha-senha'); f.hidden = false;
+  $('#senha-msg').textContent = msg || 'A mesma senha do Meu Dashboard. Ela fica guardada só neste aparelho.';
+  const i = $('#i-senha'); i.value = ''; setTimeout(() => i.focus(), 50);
 }
-function eventosDoDia(dia) {
-  const ini = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate()), fim = new Date(ini); fim.setDate(fim.getDate() + 1);
-  const k = chaveDia(dia);
-  return agenda.eventos.filter(e => e.diaInteiro ? (e.ini <= k && e.fim > k) : (Date.parse(e.ini) < fim && Date.parse(e.fim) > ini))
-    .sort((a, b) => (a.diaInteiro ? '' : a.ini).localeCompare(b.diaInteiro ? '' : b.ini));
-}
-function htmlEventos(lista, ehHoje) {
-  const agora = Date.now(); let proxMarcado = false;
-  return lista.map(e => {
-    const i = Date.parse(e.ini), f = Date.parse(e.fim);
-    let cls = 'ev', selo = '';
-    if (ehHoje && f <= agora) cls += ' passado';
-    else if (ehHoje && i <= agora) { cls += ' agora'; selo = '<span class="selo">agora</span>'; }
-    else if (ehHoje && !proxMarcado) {
-      proxMarcado = true; const min = Math.round((i - agora) / 60e3);
-      selo = `<span class="selo prox">em ${durTxt(min)}</span>`;
-    }
-    return `<div class="${cls}" style="--cor:${esc(e.cor || 'var(--realce)')}">
-      <div class="h">${hhmm(new Date(i))}<small>${hhmm(new Date(f))}</small></div><div class="barra"></div>
-      <div><div class="t">${esc(e.titulo)}${selo}</div>${e.local ? `<div class="l">📍 ${esc(e.local)}</div>` : ''}</div></div>`;
-  }).join('');
-}
+$('#f-senha').onsubmit = async ev => {
+  ev.preventDefault();
+  const btn = ev.target.querySelector('button[type=submit]'); btn.textContent = 'Abrindo…';
+  try {
+    const chave = await derivarChave($('#i-senha').value, agendaCifrada);
+    agenda = await decifrar(agendaCifrada, chave);
+    ls.set('dash-agenda-chave', { sal: agendaCifrada.sal, k: b64.para(await crypto.subtle.exportKey('raw', chave)) });
+    $('#folha-senha').hidden = true; mostrarCadeado(false); renderAgenda();
+  } catch { pedirSenha('Senha incorreta. Tente de novo.'); }
+  btn.textContent = 'Abrir agenda';
+};
+$('#senha-cancelar').onclick = () => { $('#folha-senha').hidden = true; };
 function renderAgenda() {
   if (!agenda) return;
   diasComEvento = new Set();
@@ -425,27 +396,6 @@ function renderAgenda() {
     else diasComEvento.add(chaveDia(new Date(e.ini)));
   }
   renderCal();
-  const hoje = new Date(), amanha = new Date(); amanha.setDate(hoje.getDate() + 1);
-  const lh = eventosDoDia(hoje), la = eventosDoDia(amanha);
-  const inteiros = lh.filter(e => e.diaInteiro), comHora = lh.filter(e => !e.diaInteiro);
-  const restantes = comHora.filter(e => Date.parse(e.fim) > Date.now());
-  let corpo = comHora.length ? htmlEventos(comHora, true)
-    : '<div class="ag-vazio"><div><div class="big">🌿</div>Nenhum compromisso com horário hoje.</div></div>';
-  if (!restantes.length && la.length) {
-    corpo += `<div class="rot ag-sub">Amanhã · ${amanha.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric' })}</div>` +
-      la.filter(e => e.diaInteiro).map(e => `<div class="ag-diainteiro"><span>${esc(e.titulo)}</span></div>`).join('') +
-      htmlEventos(la.filter(e => !e.diaInteiro), false);
-  }
-  const gerado = agenda.geradoEm ? new Date(agenda.geradoEm) : null;
-  $('#s-ag').innerHTML = `<div class="agenda">
-    <div class="ag-dia"><b>Hoje</b><span class="muted">${comHora.length ? `${comHora.length} compromisso${comHora.length > 1 ? 's' : ''}${restantes.length && restantes.length < comHora.length ? ` · ${restantes.length} pela frente` : ''}` : ''}</span></div>
-    ${inteiros.length ? `<div class="ag-diainteiro">${inteiros.map(e => `<span style="box-shadow:inset 3px 0 0 ${esc(e.cor || 'var(--realce)')}">${esc(e.titulo)}</span>`).join('')}</div>` : ''}
-    <div class="ag-lista">${corpo}</div>
-    <div class="ag-rodape"><span>${gerado ? `Sincronizado às ${hhmm(gerado)}${chaveDia(gerado) !== chaveDia(hoje) ? ` de ${gerado.toLocaleDateString('pt-BR')}` : ''}` : ''}</span>
-      <button id="ag-sair" title="Esquecer a senha neste aparelho">bloquear</button></div></div>`;
-  $('#ag-sair').onclick = () => { ls.del('dash-agenda-chave'); diasComEvento = new Set(); renderCal(); pedirSenha(); };
-  const a = $('#s-ag .ev.agora') || $('#s-ag .ev:not(.passado)');
-  if (a) a.scrollIntoView({ block: 'nearest' });
   mostrarProximo();
 }
 // Linha "próximo compromisso" embaixo do relógio
@@ -461,6 +411,99 @@ function mostrarProximo() {
   const quando = jaComecou ? 'Agora' : chaveDia(i) === chaveDia(new Date()) ? `${hhmm(i)} · em ${durTxt(Math.round((i - agora) / 60e3))}` : `Amanhã ${hhmm(i)}`;
   el.innerHTML = `<span class="ponto" style="--cor:${esc(e.cor || 'var(--realce)')}"></span>${esc(quando)} · <b>${esc(e.titulo)}</b>`;
   el.hidden = false;
+}
+
+/* =========================================================
+   Entretenimento: as indicações da Sessão, como no dashboard maior,
+   mas numa rodada curta (6 títulos × 5 s = 30 s)
+   ========================================================= */
+const SESSAO = PAGES + '/Sessao/';
+const KIND = { filmes: 'Filme', streaming: 'Série', leitura: 'Leitura', games: 'Jogo' };
+const ICO = { filmes: '🎬', streaming: '📺', leitura: '📚', games: '🎮' };
+const TMDB = 'https://image.tmdb.org/t/p/';
+const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const relativo = iso => { const d = Math.floor((Date.now() - Date.parse(iso)) / 864e5); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`; };
+const capa = (it, tam = 'w500') => {
+  if (it.tmdb?.poster) return TMDB + tam + encodeURI(it.tmdb.poster);
+  const c = it.visual?.cover; if (!c) return '';
+  return /^https?:/.test(c) ? c : SESSAO + c;
+};
+const ss = { itens: [], i: 0, t: null };
+const SS_DUR = 5000;
+const COTA = { filmes: 2, streaming: 2, leitura: 1, games: 1 };
+const ativoSessao = () => giro?.i === 0 && !document.hidden && !document.documentElement.classList.contains('noite');
+async function carregarSessao() {
+  try {
+    const d = await pegarJSON(SESSAO + 'data.json', false);
+    const todos = Object.entries(d.sources || {}).flatMap(([k, s]) => (s.items || []).map(it => ({ ...it, media: it.media || k })));
+    // mesma regra do dashboard maior: o que entrou nas últimas 24 h aparece como recém-adicionado,
+    // o resto da cota é indicação aleatória (só títulos com capa)
+    const limiteNovo = Date.now() - 864e5, grupos = [];
+    for (const [media, n] of Object.entries(COTA)) {
+      const doTipo = todos.filter(it => it.media === media);
+      const novos = doTipo.filter(it => it.addedAt && Date.parse(it.addedAt) >= limiteNovo)
+        .sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, n);
+      const sorteio = doTipo.filter(it => !novos.includes(it) && capa(it)).sort(() => Math.random() - .5)
+        .slice(0, n - novos.length).map(it => ({ ...it, sorteado: true }));
+      grupos.push([...novos, ...sorteio]);
+    }
+    ss.itens = grupos.flatMap(g => g.map((it, k) => ({ it, pos: (k + 0.5) / g.length }))).sort((a, b) => a.pos - b.pos).map(x => x.it);
+    $('#s-ent').dataset.dur = Math.max(1, ss.itens.length) * SS_DUR;      // a aba dura exatamente uma rodada
+    $('#ss-barras').innerHTML = ss.itens.map(() => '<i><b></b></i>').join('');
+    mostrarSessao(ativoSessao() ? ss.i : 0, !ativoSessao());
+    if (giro?.i === 0) giro.agendar();
+  } catch (e) {
+    $('#ss-palco').innerHTML = `<div class="carregando erro">Não foi possível ler a Sessão.<br><small>${esc(e.message)}</small></div>`;
+  }
+}
+function slideSessao(it) {
+  const uid = it.media + '|' + fold(it.title);
+  const c = capa(it, 'w500');
+  const meta = [it.year, it.creator, it.tmdb?.rating ? `★ ${it.tmdb.rating.toFixed(1)}` : (it.game?.metacritic ? `Metacritic ${it.game.metacritic}` : '')].filter(Boolean);
+  const sin = it.synopsis || it.extSummary?.text || it.tmdb?.overview || '';
+  const onde = (it.tmdb?.watch?.flatrate || []).slice(0, 4);
+  const titulo = it.tmdb?.name && fold(it.tmdb.name) !== fold(it.title) && it.title.length > 60 ? it.tmdb.name : it.title;
+  return `<a class="ss" href="${SESSAO}?item=${encodeURIComponent(uid)}" target="_blank" rel="noopener">
+    <div class="capa ${c ? '' : 'sem'}" ${c ? `style="background-image:url('${c.replace(/'/g, '%27')}')"` : ''}>${c ? '' : ICO[it.media] || '🎞️'}</div>
+    <div class="info">
+      <span class="tipo">${ICO[it.media] || ''} ${KIND[it.media] || ''} · ${it.sorteado || !it.addedAt ? 'indicação' : 'adicionado ' + relativo(it.addedAt)}</span>
+      <h2>${esc(titulo)}</h2>
+      ${meta.length ? `<div class="meta">${meta.map(esc).join(' · ')}</div>` : ''}
+      ${it.genres?.length ? `<div class="gen">${it.genres.slice(0, 3).map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      ${sin ? `<p class="sin">${esc(sin)}</p>` : ''}
+      ${onde.length ? `<div class="onde">${onde.map(o => o.logo ? `<img src="${TMDB}w92${encodeURI(o.logo)}" alt="${esc(o.name)}" title="${esc(o.name)}">` : esc(o.name)).join('')}</div>` : ''}
+    </div></a>`;
+}
+// corta a sinopse no número de linhas que cabe
+function encaixarSin(el) {
+  const info = el.querySelector('.info'), p = el.querySelector('.sin'); if (!info || !p) return;
+  let n = 6; p.style.webkitLineClamp = n; p.style.display = '';
+  while (n > 0 && info.scrollHeight > info.clientHeight + 1) { n--; if (n) p.style.webkitLineClamp = n; else p.style.display = 'none'; }
+}
+function mostrarSessao(i, semTimer) {
+  const n = ss.itens.length; if (!n) return;
+  ss.i = (i + n) % n;
+  const it = ss.itens[ss.i], palco = $('#ss-palco');
+  const novo = document.createElement('div');
+  novo.className = 'ss-slide'; novo.innerHTML = slideSessao(it);
+  palco.querySelector('.carregando')?.remove();
+  palco.appendChild(novo); encaixarSin(novo);
+  requestAnimationFrame(() => requestAnimationFrame(() => novo.classList.add('on')));
+  [...palco.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 600); });
+  // fundo desfocado com a capa, como no dashboard maior
+  const f = $('#ss-fundo'), c = capa(it, 'w500'), camada = document.createElement('div');
+  if (c) camada.style.backgroundImage = `url('${c.replace(/'/g, '%27')}')`;
+  f.appendChild(camada); requestAnimationFrame(() => camada.classList.add('on'));
+  [...f.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 1000); });
+  const prox = ss.itens[(ss.i + 1) % n]; if (prox && capa(prox)) new Image().src = capa(prox);
+  const roda = !semTimer && ativoSessao();
+  [...$('#ss-barras').children].forEach((b, k) => {
+    b.classList.toggle('feita', k < ss.i);
+    const x = b.firstChild; x.style.transition = 'none'; x.style.width = '0';
+    if (k === ss.i && roda) { void x.offsetWidth; x.style.transition = `width ${SS_DUR}ms linear`; x.style.width = '100%'; }
+  });
+  clearTimeout(ss.t);
+  if (roda && ss.i < n - 1) ss.t = setTimeout(() => mostrarSessao(ss.i + 1), SS_DUR);
 }
 
 /* =========================================================
@@ -599,14 +642,16 @@ let giro = null;
 giro = new Giro($('#c-dir'), i => {
   if (i === 1) { calDesloc = 0; renderCal(); }
   if (i === 3) mostrarInspiracao();
-  if (i === 0) { const a = $('#s-ag .ev.agora') || $('#s-ag .ev:not(.passado)'); a?.scrollIntoView({ block: 'nearest' }); }
+  $('#c-dir').classList.toggle('ent', i === 0);
+  if (i === 0) mostrarSessao(0); else clearTimeout(ss.t);
 });
 renderCal();
 Relogio.montar();
 setInterval(() => Relogio.tique(), 1000);
 modoNoite(); setInterval(modoNoite, 30e3);
 Bateria.iniciar();
-carregarTempo(); carregarAgenda(); carregarInspiracao();
+carregarTempo(); carregarAgenda(); carregarInspiracao(); carregarSessao();
+$('#c-dir').classList.add('ent');
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
@@ -616,10 +661,11 @@ setInterval(() => {
 }, 60e3);
 setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
+setInterval(() => { if (giro?.i !== 0) carregarSessao(); }, 30 * 60e3);   // novo sorteio de indicações a cada meia hora
 setInterval(carregarPausa, 15 * 60e3);
 setInterval(carregarInspiracao, 60 * 60e3);
 deslocar(); setInterval(deslocar, 60e3);
-addEventListener('resize', () => { ajustarInsp(); });
+addEventListener('resize', () => { ajustarInsp(); const u = $('#ss-palco .ss-slide:last-child'); if (u) encaixarSin(u); });
 
 // toques: acordam o modo noite e mostram os controles
 addEventListener('pointerdown', () => { despertar(); mexeu(); if (!Tela.trava) Tela.avaliar(); }, { passive: true });
@@ -627,12 +673,13 @@ mexeu();
 $('#rel-palco').addEventListener('dblclick', () => Relogio.trocar());
 $('#b-estilo').onclick = () => Relogio.trocar();
 $('#b-tela').onclick = () => Tela.trocar();
+$('#b-agenda').onclick = () => pedirSenha();
 
 // voltar à página: refaz a trava da tela e atualiza o que ficou velho
 const marcarVisibilidade = () => document.documentElement.classList.toggle('oculto', document.visibilityState !== 'visible');
 document.addEventListener('visibilitychange', () => {
   marcarVisibilidade();
-  if (document.visibilityState === 'visible') { Tela.avaliar(); Relogio.tique(true); modoNoite(); }
+  if (document.visibilityState === 'visible') { Tela.avaliar(); Relogio.tique(true); modoNoite(); if (giro?.i === 0) mostrarSessao(0); }
 });
 marcarVisibilidade();
 

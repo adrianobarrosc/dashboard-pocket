@@ -7,13 +7,14 @@ A versão de bolso do [Meu Dashboard](https://github.com/adrianobarrosc/dashboar
 | Card | O que mostra |
 |---|---|
 | Esquerda | **Relógio** em três estilos (digital com algarismos que rolam, empilhado, analógico): toque em *Estilo* ou dê dois toques no relógio. Embaixo: data, feriado do dia e o próximo compromisso. No alto: bateria (⚡ carregando, tempo até carga completa) e a temperatura agora. |
-| Direita | Alterna **Agenda**, **Calendário** (feriados nacionais, de PE e do Recife; pontinho nos dias com compromisso), **Tempo** (agora + próximas horas) e **Inspiração** (a mesma citação/dica da hora do dashboard maior, com a pausa do dia da página Inspiração). Toque nas abas ou deslize para o lado. |
+| Direita | Alterna **Entretenimento** (indicações da Sessão, numa rodada curta: 2 filmes, 2 séries, 1 livro e 1 jogo, 5 s cada; o que entrou nas últimas 24 h aparece como recém-adicionado), **Calendário** (feriados nacionais, de PE e do Recife; pontinho nos dias com compromisso), **Tempo** (agora + próximas horas) e **Inspiração** (a mesma citação/dica da hora do dashboard maior, com a pausa do dia da página Inspiração). Toque nas abas ou deslize para o lado. |
 
 ## De onde vêm os dados
 
 Nada para configurar aqui: tudo vem do dashboard maior, que fica no mesmo endereço (`adrianobarrosc.github.io`).
 
-- **Agenda:** `dashboard-pessoal/data/agenda.json`, o mesmo arquivo cifrado. A senha é a mesma (`AGENDA_SENHA`); se você já digitou no dashboard maior **no mesmo navegador**, aqui abre sozinho.
+- **Agenda** (para o próximo compromisso embaixo do relógio e os pontinhos do calendário): `dashboard-pessoal/data/agenda.json`, o mesmo arquivo cifrado. A senha é a mesma (`AGENDA_SENHA`); se você já digitou no dashboard maior **no mesmo navegador**, aqui abre sozinho. Senão, toque em **🔒 Agenda**.
+- **Entretenimento:** `Sessao/data.json`, sorteado de novo a cada meia hora.
 - **Inspiração:** `dashboard-pessoal/inspiracao.json` + `Inspiracao/data/hoje.json`. Editou lá, muda aqui.
 - **Tempo:** Open-Meteo, pela localização do aparelho (sem permissão, Recife).
 

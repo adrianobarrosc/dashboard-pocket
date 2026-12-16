@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dashboard Pocket</title>
-<meta name="description" content="Relógio, agenda, calendário, tempo e inspiração para o celular carregando">
+<meta name="description" content="Relógio, entretenimento, calendário, tempo e inspiração para o celular carregando">
 <meta name="theme-color" content="#0b0d1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -35,29 +35,43 @@
     <div class="ctl" id="ctl">
       <button class="botao mini" id="b-estilo" title="Trocar o estilo do relógio">◷ Estilo</button>
       <button class="botao mini" id="b-tela" hidden></button>
+      <button class="botao mini" id="b-agenda" hidden title="Digite a senha da agenda para ver o próximo compromisso">🔒 Agenda</button>
       <button class="botao mini" id="b-cheia" hidden title="Tela cheia">⛶</button>
       <button class="botao mini prim" id="b-instalar" hidden>⬇ Instalar</button>
     </div>
   </section>
 
   <!-- Direita: agenda, calendário, tempo e inspiração -->
-  <section class="card vidro" id="c-dir" aria-label="Agenda, calendário, tempo e inspiração">
+  <section class="card vidro" id="c-dir" aria-label="Entretenimento, calendário, tempo e inspiração">
+    <div class="sessao-fundo" id="ss-fundo"></div>
     <div class="cab">
       <div class="abas" role="tablist">
-        <button data-i="0" class="on">Agenda<span class="prog"><i></i></span></button>
+        <button data-i="0" class="on">Entretenimento<span class="prog"><i></i></span></button>
         <button data-i="1">Calendário<span class="prog"><i></i></span></button>
         <button data-i="2">Tempo<span class="prog"><i></i></span></button>
         <button data-i="3">Inspiração<span class="prog"><i></i></span></button>
       </div>
     </div>
     <div class="palco">
-      <div class="slide on" data-dur="25000" id="s-ag"><div class="carregando">Carregando a agenda…</div></div>
+      <div class="slide on" data-dur="30000" id="s-ent">
+        <div class="ent-palco" id="ss-palco"><div class="carregando">Carregando as indicações…</div></div>
+        <div class="barras" id="ss-barras"></div>
+      </div>
       <div class="slide" data-dur="20000" id="s-cal"><div class="carregando">…</div></div>
       <div class="slide" data-dur="20000" id="s-tempo"><div class="carregando">Buscando a previsão…</div></div>
       <div class="slide" data-dur="30000" id="s-insp"><div class="carregando">…</div></div>
     </div>
   </section>
 </main>
+
+<div class="folha" id="folha-senha" hidden>
+  <form class="caixa vidro senha" id="f-senha">
+    <b>🔒 Agenda</b>
+    <span class="muted" id="senha-msg" style="font-size:12.5px"></span>
+    <input type="password" id="i-senha" autocomplete="current-password" placeholder="Senha" required>
+    <div class="senha-bt"><button type="button" class="botao" id="senha-cancelar">Agora não</button><button type="submit" class="botao prim">Abrir agenda</button></div>
+  </form>
+</div>
 
 <div class="folha" id="folha" hidden>
   <div class="caixa vidro">
